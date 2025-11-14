@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ModaCloth — Modern Clothing Store</title>
+  <meta name="description" content="A modern, responsive single-file clothing store demo with cart and quick view." />
+  <style>
+    /* ====== RESET / BASE ====== */
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --muted:#94a3b8;
+      --accent:#ff6b6b;
+      --glass: rgba(255,255,255,0.04);
+      --radius:14px;
+      --max-width:1200px;
+      --gap:18px;
+      --shadow: 0 6px 20px rgba(2,6,23,0.6);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#071028 0%, #071025 60%);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      padding:24px;
+      display:flex;
+      justify-content:center;
+    }
+    .container{
+      width:100%;
+      max-width:var(--max-width);
+      margin:0 auto;
+    }
+
+    /* ====== NAVBAR ====== */
+    header.nav{
+      position:sticky;
+      top:16px;
+      z-index:40;
+      backdrop-filter: blur(6px);
+      background: linear-gradient(180deg, rgba(11,17,28,0.6), rgba(11,17,28,0.35));
+      border-radius:20px;
+      padding:10px;
+      box-shadow: var(--shadow);
+      margin-bottom:26px;
+    }
+    .nav-inner{
+      display:flex;
+      gap:var(--gap);
+      align-items:center;
+      justify-content:space-between;
+    }
+    .brand{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      font-weight:700;
+      letter-spacing:0.4px;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+      display:flex;align-items:center;justify-content:center;color:#111;font-weight:800;
+      box-shadow:0 6px 18px rgba(255,107,107,0.14);
+    }
+    nav.menu{display:flex;gap:14px;align-items:center}
+    nav.menu a{color:var(--muted);text-decoration:none;padding:10px;border-radius:10px;font-weight:600}
+    nav.menu a:hover{color:#fff;background:var(--glass)}
+    .actions{display:flex;gap:10px;align-items:center}
+
+    /* search */
+    .search{
+      display:flex;align-items:center;background:var(--glass);padding:6px 10px;border-radius:10px;
+    }
+    .search input{
+      background:transparent;border:0;outline:none;color:inherit;width:220px;font-size:14px;
+    }
+
+    /* buttons */
+    .btn{
+      display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:0;cursor:pointer;
+      font-weight:700;
+    }
+    .btn.primary{background:linear-gradient(90deg,var(--accent),#ff9a9e);color:#111}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+
+    /* mobile */
+    .mobile-toggle{display:none}
+    @media (max-width:880px){
+      nav.menu{display:none}
+      .search input{width:110px}
+      .mobile-toggle{display:inline-flex}
+    }
+
+    /* ====== HERO ====== */
+    .hero{
+      display:grid;
+      grid-template-columns:1fr 420px;
+      gap:28px;
+      align-items:center;
+      margin-bottom:26px;
+    }
+    .hero-card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      padding:28px;border-radius:var(--radius);box-shadow:var(--shadow);
+    }
+    .eyebrow{color:var(--accent);font-weight:800;margin-bottom:8px}
+    .hero h1{margin:0;font-size:40px;line-height:1.02}
+    .hero p{color:var(--muted);margin-top:12px;margin-bottom:18px}
+    .hero-ctas{display:flex;gap:12px}
+
+    .hero-aside{
+      background:linear-gradient(135deg, rgba(255,107,107,0.06), rgba(255,255,255,0.02));
+      border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;align-items:center;
+    }
+    .promo{
+      width:100%;display:flex;align-items:center;gap:12px;
+      background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent);
+      padding:12px;border-radius:12px;
+    }
+    .promo img{width:72px;height:72px;object-fit:cover;border-radius:10px}
+
+    @media (max-width:880px){
+      .hero{grid-template-columns:1fr; padding-bottom:6px}
+      .hero-aside{order:2}
+    }
+
+    /* ====== FILTERS + GRID ====== */
+    .controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
+    .filters{display:flex;gap:10px;flex-wrap:wrap}
+    .filter-btn{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;color:var(--muted);cursor:pointer;font-weight:700}
+    .filter-btn.active{background:var(--glass);color:#fff}
+    .grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:18px;
+    }
+    @media (max-width:1100px){ .grid{grid-template-columns:repeat(2,1fr)} }
+    @media (max-width:640px){ .grid{grid-template-columns:repeat(1,1fr)} }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:14px;border-radius:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 24px rgba(1,6,14,0.6)
+    }
+    .thumb{height:240px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#071026}
+    .thumb img{width:100%;height:100%;object-fit:cover}
+    .meta{display:flex;justify-content:space-between;align-items:center}
+    .price{font-weight:800}
+    .tag{font-size:12px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.02);color:var(--muted)}
+
+    .card .actions{margin-top:auto;display:flex;gap:8px}
+    .qty{display:flex;align-items:center;gap:8px}
+    .small{font-size:13px;color:var(--muted)}
+
+    /* ====== CART DRAWER ====== */
+    .cart-drawer{
+      position:fixed;right:20px;top:80px;width:360px;max-width:90%;background:linear-gradient(180deg,#071025, #081426);
+      border-radius:14px;padding:16px;box-shadow:var(--shadow);z-index:60;display:none;flex-direction:column;gap:12px;
+    }
+    .cart-drawer.show{display:flex}
+    .cart-item{display:flex;gap:10px;align-items:center}
+    .cart-item img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+    .cart-footer{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+
+    /* ====== MODAL ====== */
+    .modal-backdrop{
+      position:fixed;inset:0;background:rgba(3,6,12,0.7);display:none;align-items:center;justify-content:center;z-index:70;
+    }
+    .modal-backdrop.show{display:flex}
+    .modal{
+      width:92%;max-width:860px;background:linear-gradient(180deg,#071025,#09142a);border-radius:14px;padding:18px;box-shadow:var(--shadow);
+      display:grid;grid-template-columns:1fr 1fr;gap:16px;
+    }
+    .modal img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+    .modal .meta{flex-direction:column;align-items:flex-start;gap:8px}
+
+    @media (max-width:800px){ .modal{grid-template-columns:1fr;padding:12px} }
+
+    /* ====== FOOTER ====== */
+    footer{margin-top:28px;color:var(--muted);text-align:center;font-size:13px;padding:22px 8px}
+
+    /* tiny helpers */
+    .muted{color:var(--muted)}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- NAVBAR -->
+    <header class="nav" role="banner" aria-label="Main navigation">
+      <div class="nav-inner">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="brand" aria-hidden="true">
+            <div class="logo">MC</div>
+            <div>
+              <div style="font-size:14px">ModaCloth</div>
+              <div class="small muted">Urban clothing</div>
+            </div>
+          </div>
+          <button class="mobile-toggle btn ghost" id="open-menu" aria-expanded="false" aria-controls="mobile-menu">☰</button>
+        </div>
+
+        <nav class="menu" role="navigation" aria-label="Primary">
+          <a href="#home">Home</a>
+          <a href="#men">Men</a>
+          <a href="#women">Women</a>
+          <a href="#sale">Sale</a>
+          <a href="#about">About</a>
+        </nav>
+
+        <div class="actions" role="group" aria-label="Utilities">
+          <div class="search" role="search" aria-label="Search products">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="opacity:.9"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.6"/></svg>
+            <input id="search" placeholder="Search tees, jackets..." aria-label="Search products">
+          </div>
+          <button class="btn ghost" id="wishlist" title="Wishlist">♡</button>
+          <button class="btn primary" id="cart-btn" aria-expanded="false" aria-controls="cart-drawer">
+            🛒 <span id="cart-count">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- simple mobile menu -->
+      <div id="mobile-menu" class="hidden" role="menu" aria-hidden="true" style="margin-top:12px">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <a class="filter-btn" href="#men">Men</a>
+          <a class="filter-btn" href="#women">Women</a>
+          <a class="filter-btn" href="#sale">Sale</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero" id="home" aria-label="Hero">
+      <div class="hero-card">
+        <div class="eyebrow">NEW ARRIVALS • Autumn '25</div>
+        <h1>Style meets comfort.<br>Wear the confidence.</h1>
+        <p class="muted">Curated streetwear and everyday essentials — ethically made. Free shipping on orders over ₹1999.</p>
+        <div class="hero-ctas">
+          <button class="btn primary" id="shop-now">Shop Now</button>
+          <button class="btn ghost" id="view-collection">Browse Collection</button>
+        </div>
+
+        <div style="margin-top:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <div style="min-width:220px">
+            <strong>Filter quick:</strong>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="filter-btn" data-filter="all">All</button>
+              <button class="filter-btn" data-filter="men">Men</button>
+              <button class="filter-btn" data-filter="women">Women</button>
+            </div>
+          </div>
+
+          <div style="flex:1" class="muted">
+            <strong>Try it:</strong> Click a product → "Add to cart" → open cart top-right.
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-aside" aria-hidden="true">
+        <div class="promo">
+          <img src="https://images.unsplash.com/photo-1520975698518-4c2c3b947a8b?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=1d1d3b87d4703d7df6f52e1c3b6d889f" alt="jacket">
+          <div>
+            <div style="font-weight:800">Autumn Jacket</div>
+            <div class="small muted">From ₹3,499</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+          <div style="font-weight:800">Limited Drop</div>
+          <div class="small muted">Only a few pieces available.</div>
+        </div>
+
+        <div style="margin-top:auto;width:100%">
+          <div style="font-size:12px;color:var(--muted)">Fast delivery • Easy returns • Secure payment</div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+      <div class="filters" role="toolbar" aria-label="Product filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="men">Men</button>
+        <button class="filter-btn" data-filter="women">Women</button>
+        <button class="filter-btn" data-filter="new">New</button>
+        <button class="filter-btn" data-filter="sale">Sale</button>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="small muted">Sort:</div>
+        <select id="sort" style="background:transparent;border-radius:10px;padding:6px 8px;border:1px solid rgba(255,255,255,0.04);color:var(--muted)">
+          <option value="pop">Popular</option>
+          <option value="new">Newest</option>
+          <option value="price-asc">Price low→high</option>
+          <option value="price-desc">Price high→low</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- PRODUCT GRID -->
+    <section class="grid" id="products" aria-live="polite">
+      <!-- Product cards are injected by JS -->
+    </section>
+
+    <!-- CART DRAWER -->
+    <aside class="cart-drawer" id="cart-drawer" role="dialog" aria-label="Shopping cart" aria-hidden="true">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:800">Your Cart</div>
+        <button class="btn ghost" id="close-cart">✕</button>
+      </div>
+      <div id="cart-items" style="display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding-right:6px"></div>
+
+      <div class="cart-footer">
+        <div>
+          <div class="small muted">Subtotal</div>
+          <div style="font-weight:800" id="cart-subtotal">₹0</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn primary" id="checkout">Checkout</button>
+          <button class="btn ghost" id="clear-cart">Clear</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- QUICK VIEW / PRODUCT MODAL -->
+    <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+      <div class="modal" role="dialog" aria-label="Product quick view">
+        <div style="min-height:240px">
+          <img id="modal-img" src="" alt="Product image">
+        </div>
+        <div class="meta">
+          <div style="display:flex;justify-content:space-between;width:100%">
+            <div>
+              <div style="font-weight:900;font-size:20px" id="modal-title"></div>
+              <div class="small muted" id="modal-tag"></div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:900;font-size:18px" id="modal-price"></div>
+              <div class="small muted">Inclusive of taxes</div>
+            </div>
+          </div>
+
+          <p class="small muted" id="modal-desc" style="margin-top:10px"></p>
+
+          <div style="display:flex;gap:10px;margin-top:12px;align-items:center">
+            <div class="qty">
+              <button class="btn ghost" id="dec-qty">−</button>
+              <div id="modal-qty" style="min-width:22px;text-align:center">1</div>
+              <button class="btn ghost" id="inc-qty">+</button>
+            </div>
+            <button class="btn primary" id="modal-add">Add to cart</button>
+            <button class="btn ghost" id="modal-close">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      © <span id="year"></span> ModaCloth — Crafted with care • <span class="muted">Made for everyday</span>
+    </footer>
+
+  </div>
+
+  <script>
+    /* ====== SAMPLE PRODUCTS ======
+       id, title, price, tag, category, img, desc, new/sale flags
+    */
+    const PRODUCTS = [
+      {id: 'p1', title:'Oversized Graphic Tee', price:899, tag:'100% Cotton', category:'men', img:'oversizedtshirt.jpeg', desc:'Soft breathable tee with bold print. Regular fit.'},
+      {id: 'p2', title:'Chino Joggers', price:1499, tag:'Stretch', category:'men', img:'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=00f0b4b0b0a4d2a1f4f8e7b1c6d9e3a8', desc:'Comfort-fit joggers with elastic cuffs.'},
+      {id: 'p3', title:'Classic Denim Jacket', price:3499, tag:'Limited', category:'women', img:'denimjacket.jpeg', desc:'Timeless denim jacket with structured shoulders.'},
+      {id: 'p4', title:'Ribbed Knit Dress', price:1999, tag:'New', category:'women', img:'ribbedknit.jpeg', desc:'Figure-skimming dress for day-to-night wear.'},
+      {id: 'p5', title:'Lightweight Windbreaker', price:2599, tag:'New', category:'men', img:'Stay effortlessly cool and comfortable in this….jpeg', desc:'Water-resistant layer with neat packability.'},
+      {id: 'p6', title:'Chunky Sole Sneakers', price:4299, tag:'Sale', category:'women', img:'Nuevos Zapatos Deportivos De Primavera Y Otoño….jpeg', desc:'Retro-inspired sneakers with modern comfort.'}
+    ];
+
+    /* ====== RENDER PRODUCTS ====== */
+    const productsEl = document.getElementById('products');
+
+    function renderProducts(list){
+      productsEl.innerHTML = '';
+      list.forEach(p=>{
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="thumb" role="button" tabindex="0" data-id="${p.id}" aria-label="Quick view ${p.title}">
+            <img src="${p.img}" alt="${p.title}">
+          </div>
+          <div class="meta">
+            <div>
+              <div style="font-weight:800">${p.title}</div>
+              <div class="small muted">${p.tag}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="price">₹${p.price.toFixed(0)}</div>
+              <div class="tag small">${p.category}</div>
+            </div>
+          </div>
+          <div class="small muted">${p.desc}</div>
+          <div class="actions">
+            <button class="btn ghost quick-view" data-id="${p.id}">Quick view</button>
+            <button class="btn primary add" data-id="${p.id}">Add to cart</button>
+          </div>
+        `;
+        productsEl.appendChild(card);
+      });
+    }
+
+    // initial render
+    renderProducts(PRODUCTS);
+
+    /* ====== FILTERS & SORT ====== */
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    let currentFilter = 'all';
+    filterBtns.forEach(b=>{
+      b.addEventListener('click', e=>{
+        const f = b.dataset.filter || b.getAttribute('data-filter');
+        currentFilter = f;
+        filterBtns.forEach(x=>x.classList.remove('active'));
+        b.classList.add('active');
+        applyFilters();
+      });
+    });
+
+    document.getElementById('sort').addEventListener('change',applyFilters);
+
+    document.getElementById('search').addEventListener('input',(e)=>{
+      applyFilters();
+    });
+
+    function applyFilters(){
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const sort = document.getElementById('sort').value;
+      let list = PRODUCTS.filter(p=>{
+        let ok = true;
+        if(currentFilter && currentFilter !== 'all'){
+          ok = (p.category === currentFilter) || (p.tag && p.tag.toLowerCase() === currentFilter);
+        }
+        if(q){ ok = ok && (p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)) }
+        return ok;
+      });
+
+      if(sort === 'price-asc') list.sort((a,b)=>a.price-b.price);
+      if(sort === 'price-desc') list.sort((a,b)=>b.price-a.price);
+      if(sort === 'new') list.sort((a,b)=> (a.tag==='New'? -1:1));
+      // default pop does not change order
+
+      renderProducts(list);
+    }
+
+    /* ====== MOBILE MENU ====== */
+    const openMenuBtn = document.getElementById('open-menu');
+    const mobileMenu = document.getElementById('mobile-menu');
+    openMenuBtn.addEventListener('click', ()=>{
+      const expanded = openMenuBtn.getAttribute('aria-expanded') === 'true';
+      openMenuBtn.setAttribute('aria-expanded', String(!expanded));
+      mobileMenu.classList.toggle('hidden');
+      mobileMenu.setAttribute('aria-hidden', String(expanded));
+    });
+
+    /* ====== CART LOGIC (simple client-side) ====== */
+    const cart = {}; // id => qty
+    const cartBtn = document.getElementById('cart-btn');
+    const cartDrawer = document.getElementById('cart-drawer');
+    const cartItemsEl = document.getElementById('cart-items');
+    const cartCountEl = document.getElementById('cart-count');
+    const cartSubtotalEl = document.getElementById('cart-subtotal');
+
+    function updateCartUI(){
+      // count
+      const totalQty = Object.values(cart).reduce((s,q)=>s+q,0);
+      cartCountEl.textContent = totalQty;
+      // items
+      cartItemsEl.innerHTML = '';
+      let subtotal = 0;
+      if(totalQty === 0){
+        cartItemsEl.innerHTML = '<div class="muted">Your cart is empty. Add some style ✨</div>';
+      } else {
+        Object.entries(cart).forEach(([id, qty])=>{
+          const p = PRODUCTS.find(x=>x.id===id);
+          const row = document.createElement('div');
+          row.className = 'cart-item';
+          const lineTotal = p.price * qty;
+          subtotal += lineTotal;
+          row.innerHTML = `
+            <img src="${p.img}" alt="${p.title}">
+            <div style="flex:1">
+              <div style="font-weight:800">${p.title}</div>
+              <div class="small muted">₹${p.price} × ${qty} = ₹${lineTotal}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+              <button class="btn ghost remove" data-id="${id}">Remove</button>
+            </div>
+          `;
+          cartItemsEl.appendChild(row);
+        });
+      }
+      cartSubtotalEl.textContent = `₹${subtotal.toFixed(0)}`;
+      cartDrawer.setAttribute('aria-hidden', String(false));
+    }
+
+    // open/close cart
+    cartBtn.addEventListener('click', ()=>{
+      cartDrawer.classList.toggle('show');
+      const expanded = cartBtn.getAttribute('aria-expanded') === 'true';
+      cartBtn.setAttribute('aria-expanded', String(!expanded));
+      updateCartUI();
+    });
+    document.getElementById('close-cart').addEventListener('click', ()=> cartDrawer.classList.remove('show') );
+    document.getElementById('clear-cart').addEventListener('click', ()=>{
+      for(const k in cart) delete cart[k];
+      updateCartUI();
+      cartDrawer.classList.remove('show');
+    });
+
+    // delegate add/remove from products and cart
+    document.addEventListener('click', (e)=>{
+      const add = e.target.closest('.add');
+      const quick = e.target.closest('.quick-view');
+      if(add){
+        const id = add.dataset.id;
+        addToCart(id,1);
+        flash(`Added to cart`);
+      }
+      if(quick){
+        const id = quick.dataset.id;
+        openModal(id);
+      }
+
+      const remove = e.target.closest('.remove');
+      if(remove){
+        const id = remove.dataset.id;
+        delete cart[id];
+        updateCartUI();
+      }
+    });
+
+    function addToCart(id, qty=1){
+      cart[id] = (cart[id] || 0) + qty;
+      updateCartUI();
+    }
+
+    function flash(msg){
+      const el = document.createElement('div');
+      el.textContent = msg;
+      el.style.position='fixed';
+      el.style.bottom='22px';
+      el.style.left='50%';
+      el.style.transform='translateX(-50%)';
+      el.style.padding='10px 16px';
+      el.style.background='linear-gradient(90deg,#2bffb4,#66f0ff)';
+      el.style.color='#042';
+      el.style.borderRadius='10px';
+      el.style.boxShadow='0 6px 18px rgba(0,0,0,0.4)';
+      document.body.appendChild(el);
+      setTimeout(()=> el.style.opacity='0',1200);
+      setTimeout(()=> el.remove(),1700);
+    }
+
+    /* ====== MODAL (quick view) ====== */
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    const modalImg = document.getElementById('modal-img');
+    const modalTitle = document.getElementById('modal-title');
+    const modalTag = document.getElementById('modal-tag');
+    const modalPrice = document.getElementById('modal-price');
+    const modalDesc = document.getElementById('modal-desc');
+    const modalQty = document.getElementById('modal-qty');
+
+    let modalCurrent = null;
+
+    function openModal(id){
+      const p = PRODUCTS.find(x=>x.id===id);
+      if(!p) return;
+      modalCurrent = p;
+      modalImg.src = p.img;
+      modalTitle.textContent = p.title;
+      modalTag.textContent = p.tag + ' • ' + p.category;
+      modalPrice.textContent = '₹' + p.price.toFixed(0);
+      modalDesc.textContent = p.desc;
+      modalQty.textContent = '1';
+      modalBackdrop.classList.add('show');
+      modalBackdrop.setAttribute('aria-hidden','false');
+    }
+
+    function closeModal(){
+      modalBackdrop.classList.remove('show');
+      modalBackdrop.setAttribute('aria-hidden','true');
+      modalCurrent = null;
+    }
+
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('inc-qty').addEventListener('click', ()=>{
+      modalQty.textContent = String(Number(modalQty.textContent) + 1);
+    });
+    document.getElementById('dec-qty').addEventListener('click', ()=>{
+      modalQty.textContent = String(Math.max(1, Number(modalQty.textContent) - 1));
+    });
+    document.getElementById('modal-add').addEventListener('click', ()=>{
+      if(!modalCurrent) return;
+      addToCart(modalCurrent.id, Number(modalQty.textContent));
+      closeModal();
+      flash('Added to cart');
+    });
+
+    modalBackdrop.addEventListener('click', (e)=>{ if(e.target === modalBackdrop) closeModal(); });
+
+    /* ====== QUICK HOOKS ====== */
+    document.getElementById('shop-now').addEventListener('click', ()=> {
+      document.querySelector('.grid').scrollIntoView({behavior:'smooth'});
+    });
+    document.getElementById('view-collection').addEventListener('click', ()=> {
+      currentFilter = 'all';
+      filterBtns.forEach(x=>x.classList.remove('active'));
+      document.querySelector('.filter-btn[data-filter="all"]').classList.add('active');
+      applyFilters();
+      document.querySelector('.grid').scrollIntoView({behavior:'smooth'});
+    });
+
+    // delegate clicking product thumbs to open modal
+    document.addEventListener('click', (e)=>{
+      const thumb = e.target.closest('.thumb');
+      if(thumb){
+        const id = thumb.dataset.id;
+        openModal(id);
+      }
+    });
+
+    /* ====== INITIAL UI SETUP ====== */
+    updateCartUI();
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // simple keyboard accessibility: Esc to close modals/drawers
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape'){
+        closeModal();
+        cartDrawer.classList.remove('show');
+      }
+    });
+
+    // ensure images have alt text (already set), but in case of load error replace with placeholder
+    window.addEventListener('error', (ev)=>{
+      if(ev.target.tagName === 'IMG') ev.target.src = 'data:image/svg+xml;charset=utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="%23071225"/><text x="50%" y="50%" fill="%23fff" font-size="16" dominant-baseline="middle" text-anchor="middle">Image not available</text></svg>';
+    }, true);
+
+  </script>
+</body>
+</html>
